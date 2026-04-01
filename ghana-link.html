@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GhanaLink - Market + Network</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin:0; padding:15px; background:#f4f4f4; }
+        h1 { text-align:center; color:#27ae60; }
+        .nav { display:flex; background:#27ae60; padding:10px; border-radius:8px; margin-bottom:15px; }
+        .nav button { background:none; color:white; flex:1; margin:0 5px; font-size:16px; }
+        .tab { display:none; }
+        .active { display:block; }
+        button { background:#27ae60; color:white; border:none; padding:14px; width:100%; margin:8px 0; border-radius:8px; font-size:16px; }
+        input, select, textarea { width:100%; padding:12px; margin:8px 0; border:1px solid #ccc; border-radius:8px; }
+        .card { background:white; padding:15px; margin:10px 0; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+    <h1>🇬🇭 GhanaLink</h1>
+    <p style="text-align:center;">Buy, Sell & Connect in Ghana</p>
+
+    <div class="nav">
+        <button onclick="switchTab('market-tab')">Market</button>
+        <button onclick="switchTab('network-tab')">Network</button>
+        <button onclick="switchTab('premium-tab')">Premier</button>
+    </div>
+
+    <!-- Market Tab -->
+    <div id="market-tab" class="tab active">
+        <h3>Marketplace (Jiji Style)</h3>
+        <button onclick="showPostForm()">Post New Item or Service</button>
+        <div id="market-list"></div>
+    </div>
+
+    <!-- Network Tab -->
+    <div id="network-tab" class="tab">
+        <h3>Professional Network (LinkedIn Style)</h3>
+        <div id="network-list"></div>
+    </div>
+
+    <!-- Premium Tab (Your Revenue) -->
+    <div id="premium-tab" class="tab">
+        <h3>Premier Verified</h3>
+        <p style="text-align:center;">Stand out with blue check & boosted posts</p>
+        <p>₵10 one-time or ₵5/month</p>
+        <button onclick="buyPremium()" style="background:#1877f2;">Get Premier Verified</button>
+        <p style="font-size:12px;color:#666;text-align:center;">This is how you earn from the app</p>
+    </div>
+
+    <!-- Post Form -->
+    <div id="post-form" style="display:none; background:white; padding:20px; border-radius:12px; margin-top:15px;">
+        <h3>Post New Item / Service</h3>
+        <input id="post-title" placeholder="Title e.g. Used Samsung Phone or Graphic Designer Needed">
+        <input id="post-price" type="number" placeholder="Price in ₵ (0 for free/job)">
+        <select id="post-category">
+            <option value="">Category</option>
+            <option>Phones & Accessories</option>
+            <option>Clothing & Fashion</option>
+            <option>Furniture</option>
+            <option>Services / Freelance</option>
+            <option>Farm Produce</option>
+            <option>Vehicles</option>
+        </select>
+        <textarea id="post-desc" rows="4" placeholder="Description..."></textarea>
+        <input id="post-image" placeholder="Image URL (optional)">
+        <button onclick="postItem()">Post Now</button>
+        <button onclick="hidePostForm()">Cancel</button>
+    </div>
+
+    <script>
+        let items = JSON.parse(localStorage.getItem('ghanaLinkItems')) || [];
+        let isPremium = false;
+
+        function saveData() { localStorage.setItem('ghanaLinkItems', JSON.stringify(items)); }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            if (tabId === 'market-tab') renderMarket();
+            if (tabId === 'network-tab') renderNetwork();
+        }
+
+        function showPostForm() {
+            document.getElementById('post-form').style.display = 'block';
+        }
+
+        function hidePostForm() {
+            document.getElementById('post-form').style.display = 'none';
+        }
+
+        function postItem() {
+            const title = document.getElementById('post-title').value.trim();
+            const price = document.getElementById('post-price').value || 0;
+            const category = document.getElementById('post-category').value;
+            const desc = document.getElementById('post-desc').value.trim();
+            const image = document.getElementById('post-image').value.trim();
+
+            if (!title || !desc) {
+                alert("Title and description are required");
+                return;
+            }
+
+            items.unshift({
+                title: title,
+                price: parseFloat(price),
+                category: category || 'General',
+                desc: desc,
+                image: image || null,
+                premium: isPremium,
+                date: new Date().toISOString()
+            });
+
+            saveData();
+            hidePostForm();
+            alert("✅ Posted successfully!");
+            renderMarket();
+        }
+
+        function renderMarket() {
+            const container = document.getElementById('market-list');
+            container.innerHTML = '';
+            if (items.length === 0) {
+                container.innerHTML = '<p style="text-align:center;color:#666;">No listings yet. Post something!</p>';
+                return;
+            }
+            items.forEach((item) => {
+                const div = document.createElement('div');
+                div.className = 'card';
+                div.innerHTML = `
+                    \( {item.image ? <img src=" \){item.image}" style="max-width:100%;border-radius:8px;margin-bottom:10px;"> : ''}
+                    <h3>${item.title}</h3>
+                    <p style="color:#27ae60;font-size:18px;"><strong>₵${item.price || 'Free'}</strong></p>
+                    <p>${item.category}</p>
+                    <p>${item.desc.substring(0,120)}...</p>
+                    <button onclick="contactSeller('${item.title}')" style="background:#1877f2;width:auto;padding:10px 20px;">Chat on WhatsApp</button>
+                    ${item.premium ? '<span style="color:#1877f2;">⭐ Premier Verified</span>' : ''}
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function renderNetwork() {
+            const container = document.getElementById('network-list');
+            container.innerHTML = `
+                <div class="card">Kwame Boateng - Accra • Looking for drivers for logistics company</div>
+                <div class="card">Abena Osei - Kumasi • Selling fresh farm produce weekly</div>
+                <div class="card">John Mensah - Takoradi • Graphic designer available for freelance</div>
+            `;
+        }
+
+        window.contactSeller = function(title) {
+            alert(📲 WhatsApp Simulation\n\nHi, interested in "${title}". Is it still available?);
+        };
+
+        function buyPremium() {
+            isPremium = true;
+            alert("✅ You are now Premier Verified!\nUsers will pay ₵10 one-time or ₵5/month for this feature.\nThis is your revenue model.");
+            switchTab('market-tab');
+        }
+
+        // Initial load
+        window.onload = () => {
+            renderMarket();
+            renderNetwork();
+        };
+    </script>
+</body>
+</html>
